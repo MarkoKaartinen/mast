@@ -15,6 +15,7 @@ const status = (id: string, created_at: string): Status => ({
   visibility: 'public',
   account: person,
   reblog: null,
+  quote: null,
 });
 const note = (id: string, type: string, created_at: string): Notification => ({
   id,
@@ -26,9 +27,10 @@ const note = (id: string, type: string, created_at: string): Notification => ({
 
 describe('feed', () => {
   it('keeps only the notification types of the columns', () => {
-    const items = fromNotifications('acc', [note('12', 'favourite', 'a'), note('11', 'follow', 'a'), note('9', 'reblog', 'a')]);
+    const items = fromNotifications('acc', [note('12', 'favourite', 'a'), note('11', 'follow', 'a'), note('10', 'quote', 'a'), note('9', 'reblog', 'a')]);
     expect(items.map((i) => [i.id, i.kind])).toEqual([
       ['12', 'favourite'],
+      ['10', 'quote'],
       ['9', 'reblog'],
     ]);
     expect(items[0].from.displayName).toBe('ronsu@mastodon.example');

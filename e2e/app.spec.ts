@@ -57,6 +57,19 @@ test('connects an account, counts only what comes after as unread and shows the 
   await page.screenshot({ path: 'test-results/accounts.png' });
 });
 
+test('shows a quote of the own post with the quoted post and without the fallback link', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await connect(page);
+
+  const interactions = page.locator('section.column').first();
+  const card = interactions.locator('article', { hasText: defaultProfile.quoteText });
+  await expect(card).toBeVisible();
+  await expect(card.locator('.action')).toContainText(/quoted your post|lainasi julkaisuasi/i);
+  // The quoted post is shown inside the card, the "RE:" link that duplicates it is hidden
+  await expect(card.locator('.quoted')).toContainText(defaultProfile.quotedText);
+  await expect(card.getByText('RE:')).toBeHidden();
+});
+
 test('marks a column as read and remembers it after a reload', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await connect(page);

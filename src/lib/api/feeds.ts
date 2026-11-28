@@ -13,7 +13,7 @@ function notificationsPath(types: string[]): string {
 
 /** Each fetcher loads the first page, or the page at `path` (the "next" link of an earlier page). */
 export const fetchInteractions = (account: StoredAccount, path?: string): Promise<Page<Notification>> =>
-  apiGetPage(account.instance, account.accessToken, path ?? notificationsPath(['favourite', 'reblog']));
+  apiGetPage(account.instance, account.accessToken, path ?? notificationsPath(['favourite', 'reblog', 'quote']));
 
 export const fetchMentions = (account: StoredAccount, path?: string): Promise<Page<Notification>> =>
   apiGetPage(account.instance, account.accessToken, path ?? notificationsPath(['mention']));

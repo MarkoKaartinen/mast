@@ -18,6 +18,7 @@ export const fi: Record<keyof typeof en, string> = {
   errorInvalidInstance: 'Anna palvelimen osoite, esim. mastodon.example',
   kindFavourite: 'Suosikiksi merkitsemä julkaisusi',
   kindReblog: 'Tehosti julkaisuasi',
+  kindQuote: 'Lainasi julkaisuasi',
   kindMention: 'Mainitsi sinut',
   kindMessage: 'Yksityisviesti',
   kindPost: 'Oma julkaisusi',

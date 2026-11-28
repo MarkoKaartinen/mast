@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { CircleDot, CheckCheck, Repeat2 } from '@lucide/svelte';
+  import { CircleDot, CheckCheck, Quote, Repeat2 } from '@lucide/svelte';
   import { accountColorClass, accountLabel } from '$lib/accountColor';
   import { accountStore } from '$lib/accounts.svelte';
   import { COLUMN_ICONS } from '$lib/columnIcons';
   import type { FeedItem } from '$lib/feed';
+  import type { Status } from '$lib/api/types';
   import { emojify, sanitizeHtml } from '$lib/html';
   import { lang, t, type Key } from '$lib/i18n';
   import { formatTime } from '$lib/time';
@@ -15,35 +16,55 @@
   const labels: Record<FeedItem['kind'], Key> = {
     favourite: 'kindFavourite',
     reblog: 'kindReblog',
+    quote: 'kindQuote',
     mention: 'kindMention',
     message: 'kindMessage',
     post: 'kindPost',
   };
-  // Boosts show a repeat icon, everything else the icon of its column
-  const Icon = $derived(item.kind === 'reblog' ? Repeat2 : COLUMN_ICONS[column]);
+  // Boosts and quotes have their own icons, everything else shows the icon of its column
+  const Icon = $derived(item.kind === 'reblog' ? Repeat2 : item.kind === 'quote' ? Quote : COLUMN_ICONS[column]);
   const avatar = $derived(safeHttpUrl(item.from.avatar));
   // Boosts of other people's posts show the boosted post
   const shown = $derived(item.status?.reblog ?? item.status);
   const link = $derived(safeHttpUrl(shown?.url));
   const owner = $derived(accountStore.list.find((a) => a.key === item.accountKey));
   const ownerAvatar = $derived(safeHttpUrl(owner?.avatar));
-  const media = $derived(
-    (shown?.media_attachments ?? []).flatMap((m) => {
+  // The quoted post is shown one level deep: a quote inside the quoted post is not followed. Only an accepted quote may be shown.
+  const quoted = $derived(shown?.quote?.state === 'accepted' ? (shown.quote.quoted_status ?? null) : null);
+  const quotedLink = $derived(safeHttpUrl(quoted?.url));
+  const quotedAvatar = $derived(safeHttpUrl(quoted?.account.avatar));
+
+  function mediaOf(status: Status) {
+    return status.media_attachments.flatMap((m) => {
       const src = safeHttpUrl(m.preview_url);
       return src ? [{ id: m.id, src, alt: m.description ?? '', video: m.type === 'video' || m.type === 'gifv' }] : [];
-    }),
-  );
+    });
+  }
   const time = $derived(formatTime(item.createdAt, Date.now(), lang));
   const fullTime = $derived(new Date(item.createdAt).toLocaleString());
 </script>
 
-{#snippet attachments()}
+{#snippet attachments(status: Status)}
+  {@const media = mediaOf(status)}
   {#if media.length}
     <ul class="media" aria-label={t('media')}>
       {#each media as m (m.id)}
         <li><img src={m.src} alt={m.alt} loading="lazy" />{#if m.video}<span class="play" aria-hidden="true"></span>{/if}</li>
       {/each}
     </ul>
+  {/if}
+{/snippet}
+
+{#snippet body(status: Status, hideFallback: boolean)}
+  {#if status.spoiler_text || (status.sensitive && mediaOf(status).length)}
+    <details>
+      <summary>{@html status.spoiler_text ? emojify(status.spoiler_text, status.emojis) : t('sensitiveMedia')}</summary>
+      {#if status.content}<div class="content" class:quoting={hideFallback}>{@html sanitizeHtml(status.content, status.emojis)}</div>{/if}
+      {@render attachments(status)}
+    </details>
+  {:else}
+    {#if status.content}<div class="content" class:quoting={hideFallback}>{@html sanitizeHtml(status.content, status.emojis)}</div>{/if}
+    {@render attachments(status)}
   {/if}
 {/snippet}
 
@@ -81,15 +102,20 @@
   <p class="action {item.kind}"><Icon size={14} aria-hidden="true" /> {t(labels[item.kind])}</p>
 
   {#if shown}
-    {#if shown.spoiler_text || (shown.sensitive && media.length)}
-      <details>
-        <summary>{@html shown.spoiler_text ? emojify(shown.spoiler_text, shown.emojis) : t('sensitiveMedia')}</summary>
-        {#if shown.content}<div class="content">{@html sanitizeHtml(shown.content, shown.emojis)}</div>{/if}
-        {@render attachments()}
-      </details>
-    {:else}
-      {#if shown.content}<div class="content">{@html sanitizeHtml(shown.content, shown.emojis)}</div>{/if}
-      {@render attachments()}
+    {@render body(shown, quoted !== null)}
+    {#if quoted}
+      <blockquote class="quoted">
+        <div class="quote-author">
+          {#if quotedAvatar}<img src={quotedAvatar} alt="" width="16" height="16" loading="lazy" />{/if}
+          <strong>{@html emojify(quoted.account.display_name || quoted.account.acct, quoted.account.emojis)}</strong>
+          {#if quotedLink}
+            <a href={quotedLink} target="_blank" rel="noopener noreferrer"><small>{quoted.account.acct}</small></a>
+          {:else}
+            <small>{quoted.account.acct}</small>
+          {/if}
+        </div>
+        {@render body(quoted, false)}
+      </blockquote>
     {/if}
   {/if}
 
@@ -151,6 +177,9 @@
   .action.reblog {
     color: var(--ctp-green);
   }
+  .action.quote {
+    color: var(--ctp-teal);
+  }
   .action.mention {
     color: var(--ctp-blue);
   }
@@ -177,6 +206,29 @@
   }
   .content :global(a) {
     color: var(--ctp-blue);
+  }
+  /* The quoted post is shown below, so the "RE:" link Mastodon puts before the text would only repeat it */
+  .content.quoting :global(.quote-inline) {
+    display: none;
+  }
+  .quoted {
+    margin: 0.5rem 0 0;
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--ctp-surface1);
+    border-radius: 0.4rem;
+    background: var(--ctp-base);
+  }
+  .quote-author {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+  .quote-author img {
+    border-radius: 50%;
+  }
+  .quote-author a {
+    color: var(--ctp-subtext0);
   }
   .content :global(.invisible) {
     display: none;

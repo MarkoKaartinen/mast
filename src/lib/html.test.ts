@@ -27,6 +27,10 @@ describe('sanitizeHtml', () => {
     expect(sanitizeHtml('<span class="invisible evil">h</span>')).toBe('<span class="invisible">h</span>');
   });
 
+  it('keeps the quote fallback class so that it can be hidden next to a shown quote', () => {
+    expect(sanitizeHtml('<p class="quote-inline">RE: <a href="https://mastodon.example/@a/1">link</a></p>')).toContain('<p class="quote-inline">');
+  });
+
   describe('custom emojis', () => {
     const emojis = [
       { shortcode: 'blobaww', url: 'https://mastodon.example/blobaww.png', static_url: 'https://mastodon.example/blobaww_static.png' },

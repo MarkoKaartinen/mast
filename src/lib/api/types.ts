@@ -24,9 +24,20 @@ export interface Status {
   visibility: 'public' | 'unlisted' | 'private' | 'direct';
   account: Account;
   reblog: Status | null;
+  /** Set when the post quotes another one. Missing on servers older than Mastodon 4.4. */
+  quote?: Quote | null;
 }
 
-export type NotificationType = 'favourite' | 'reblog' | 'mention';
+/**
+ * The fields of Mastodon's Quote entity this app uses (a ShallowQuote has no `quoted_status`).
+ * The quoted post can only be shown when the state is "accepted"; any other state, also an unknown one, hides it.
+ */
+export interface Quote {
+  state: string;
+  quoted_status?: Status | null;
+}
+
+export type NotificationType = 'favourite' | 'reblog' | 'quote' | 'mention';
 
 export interface Notification {
   id: string;

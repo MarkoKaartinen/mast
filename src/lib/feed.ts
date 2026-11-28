@@ -10,7 +10,7 @@ export interface FeedItem {
   /** Account-local id used for read state: only comparable with ids of the same account */
   id: string;
   createdAt: string;
-  kind: 'favourite' | 'reblog' | 'mention' | 'message' | 'post';
+  kind: 'favourite' | 'reblog' | 'quote' | 'mention' | 'message' | 'post';
   /** Who did it: the other person for notifications and messages, the account itself for posts */
   from: { acct: string; displayName: string; avatar: string; emojis: CustomEmoji[] };
   status: Status | null;
@@ -22,7 +22,7 @@ function from(account: { acct: string; display_name: string; avatar: string; emo
 
 export function fromNotifications(accountKey: string, list: Notification[]): FeedItem[] {
   return list
-    .filter((n) => n.type === 'favourite' || n.type === 'reblog' || n.type === 'mention')
+    .filter((n) => n.type === 'favourite' || n.type === 'reblog' || n.type === 'quote' || n.type === 'mention')
     .map((n) => ({
       key: `${accountKey}/n/${n.id}`,
       accountKey,
