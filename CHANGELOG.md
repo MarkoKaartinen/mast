@@ -1,3 +1,7 @@
+### Unreleased
+
+* Show quotes of your posts in the favourites and boosts column, with the quoted post inside the card
+
 ### 0.1.1: 2026-11-16
 
 * Show a welcome page with the server field when no account is connected

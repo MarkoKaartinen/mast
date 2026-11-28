@@ -16,6 +16,7 @@ export const en = {
   errorInvalidInstance: 'Enter a server address like mastodon.example',
   kindFavourite: 'Favourited your post',
   kindReblog: 'Boosted your post',
+  kindQuote: 'Quoted your post',
   kindMention: 'Mentioned you',
   kindMessage: 'Direct message',
   kindPost: 'Your post',

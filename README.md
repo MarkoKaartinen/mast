@@ -12,14 +12,14 @@ The screenshots are made from mock data, not from real accounts.
 
 The view has four columns (tabs on a narrow screen). Each one combines all connected accounts in time order:
 
-* Favourites and boosts
+* Favourites, boosts and quotes of your posts
 * Mentions
 * Direct messages, shown as conversations
 * Posts sent by your accounts
 
 Without accounts the app shows a welcome page with the server field. Accounts can be on different servers and are managed behind the people icon in the top right corner. Every account has its own color, shown on the cards, so you see which account an item concerns. Each column shows how many items are unread and has a mark as read button. What is already there when an account is added counts as seen: only items that arrive later are unread. The total number of unread items is shown in the page title and, in an installed app, on its icon. The read state is kept in the browser (local storage), because the Mastodon API has no per-notification read state for this use.
 
-The first version is read only. Custom emojis are shown as images. Dark theme only ([Catppuccin Mocha](https://catppuccin.com/palette/)). UI languages are Finnish and English.
+The first version is read only. Custom emojis are shown as images. A quote shows the quoted post inside the card, one level deep, when its author has accepted the quote (Mastodon 4.5 or newer notifies about quotes; older servers have none). Dark theme only ([Catppuccin Mocha](https://catppuccin.com/palette/)). UI languages are Finnish and English.
 
 ## How it works
 

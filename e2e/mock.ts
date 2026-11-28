@@ -9,6 +9,10 @@ export interface Profile {
   friend: { id: string; acct: string; name: string; color: string };
   favourite: string;
   boost: string;
+  /** Text of a post that quotes the user's own post. Used by the tests, not the screenshots. */
+  quoteText: string;
+  /** Text of the user's post that is quoted */
+  quotedText: string;
   mention: string;
   message: string;
   post: string;
@@ -26,6 +30,8 @@ export const defaultProfile: Profile = {
   friend: { id: '2', acct: 'friend@other.example', name: 'A Friend :blobaww:', color: '#f5c2e7' },
   favourite: 'Liked post :blobaww:',
   boost: 'Boosted post',
+  quoteText: 'Quoting this one',
+  quotedText: 'The post that is quoted',
   // The link is not safe and must be stripped
   mention: 'Hello <a href="javascript:alert(1)">@ronsu</a>',
   message: 'Secret hello',
@@ -42,6 +48,8 @@ export const secondProfile: Profile = {
   friend: { id: '9', acct: 'mika@other.example', name: 'Mika', color: '#fab387' },
   favourite: 'Spring is finally here :blobaww:',
   boost: 'New photos from the weekend trip',
+  quoteText: '',
+  quotedText: '',
   mention: 'Thanks for the tip, it worked :blobaww:',
   message: 'Are we still meeting on Friday?',
   post: 'Coffee first, then the garden',
@@ -92,6 +100,7 @@ export async function mockMastodon(page: Page, profile: Profile = defaultProfile
     visibility: 'public',
     account,
     reblog: null,
+    quote: null,
   });
 
   const notification = (id: string, type: string, html: string, minutes: number) => ({
@@ -136,10 +145,17 @@ export async function mockMastodon(page: Page, profile: Profile = defaultProfile
           notification('12', 'favourite', profile.favourite, age.favourite),
           notification('11', 'reblog', profile.boost, age.boost),
         ];
+        if (profile.extras) {
+          // A quote of the user's own post. Like Mastodon, the post starts with the "RE:" fallback link that the app hides.
+          const quoting = status('s10', profile.quoteText, age.boost + 5, other);
+          const quoted = status('39', profile.quotedText, age.post);
+          quoting.content = `<p class="quote-inline">RE: <a href="${quoted.url}">${quoted.url}</a></p><p>${profile.quoteText}</p>`;
+          items.push({ ...notification('10', 'quote', '', age.boost + 5), status: { ...quoting, quote: { state: 'accepted', quoted_status: quoted } } } as never);
+        }
         if (!profile.extras) return json(items);
         // Favourites and boosts have a second, older page
         if (url.searchParams.get('max_id')) return json([notification('5', 'favourite', 'Older favourite', 3000)]);
-        const next = `<${instance}/api/v1/notifications?limit=40&types[]=favourite&types[]=reblog&max_id=11>; rel="next"`;
+        const next = `<${instance}/api/v1/notifications?limit=40&types[]=favourite&types[]=reblog&max_id=10>; rel="next"`;
         // Like Mastodon, expose the Link header to the browser
         return route.fulfill({ headers: { link: next, 'access-control-expose-headers': 'Link' }, json: items });
       }

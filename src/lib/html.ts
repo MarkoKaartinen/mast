@@ -5,8 +5,11 @@ import { safeHttpUrl } from '$lib/url';
 const ALLOWED_TAGS = new Set(['p', 'br', 'a', 'span', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'code', 'pre', 'blockquote', 'ul', 'ol', 'li']);
 const DROPPED_TAGS = new Set(['script', 'style', 'iframe', 'object', 'embed', 'template', 'noscript']);
 
-/** Classes Mastodon puts in post HTML that the app styles: hidden URL parts, truncation, mentions and hashtags. */
-const ALLOWED_CLASSES = new Set(['invisible', 'ellipsis', 'mention', 'hashtag']);
+/**
+ * Classes Mastodon puts in post HTML that the app styles: hidden URL parts, truncation, mentions and hashtags,
+ * and the "RE:" link that Mastodon puts before a quote (hidden when the quoted post is shown).
+ */
+const ALLOWED_CLASSES = new Set(['invisible', 'ellipsis', 'mention', 'hashtag', 'quote-inline']);
 
 const SHORTCODE = /:([a-zA-Z0-9_]+):/g;
 
